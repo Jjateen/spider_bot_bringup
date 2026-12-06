@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>big_bertha_v2_sim_bringup</name>
+  <version>0.0.1</version>
+  <description>Isaac Sim scene, policy, and ROS 2 integration for Big Bertha v2.</description>
+  <maintainer email="jjateen97@gmail.com">Jjateen Gundesha</maintainer>
+  <license>Apache-2.0</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <buildtool_depend>ament_cmake_python</buildtool_depend>
+  <exec_depend>ament_index_python</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>tf2_ros</exec_depend>
+  <exec_depend>big_bertha_v2_description</exec_depend>
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

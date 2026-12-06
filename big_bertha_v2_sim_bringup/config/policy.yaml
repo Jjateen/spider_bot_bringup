@@ -1,0 +1,28 @@
+# Deployment contract template. Do not infer export settings from current source.
+# Relative to the package share directory; future runner must resolve it.
+model_path: assets/policies/policy.onnx
+checkpoint_path: null
+checkpoint_sha256: null
+training_revision: null
+normalization: embedded  # Mean subtraction and scaling are in the ONNX graph.
+input_name: obs
+output_name: actions
+observation_size: 56
+action_size: 12
+policy_rate_hz: 50.0
+joint_names: []  # Exact runtime articulation order used by the selected policy.
+default_joint_positions: []  # Same order as joint_names.
+action_scale: 0.42  # Selected run params/env.yaml.
+action_clip: 1.0
+gait:
+  frequency: null
+  phase_offsets: []
+  turn_clock_boost: null
+  speed_clock_boost: null
+  boost_max: null
+foot_switches:
+  body_names: []  # Exact sensor body order and force logic from training.
+  implementation: null
+commands:
+  # Command watchdog behavior will be defined with the new bridge.
+  limits: null
