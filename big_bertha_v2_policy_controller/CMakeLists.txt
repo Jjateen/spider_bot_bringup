@@ -1,0 +1,26 @@
+cmake_minimum_required(VERSION 3.8)
+project(big_bertha_v2_policy_controller)
+
+find_package(ament_cmake REQUIRED)
+find_package(rclcpp REQUIRED)
+find_package(ament_index_cpp REQUIRED)
+find_package(geometry_msgs REQUIRED)
+find_package(nav_msgs REQUIRED)
+find_package(sensor_msgs REQUIRED)
+find_package(std_msgs REQUIRED)
+
+set(ONNXRUNTIME_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../.onnxruntime" CACHE PATH "ONNX Runtime directory")
+find_path(ONNXRUNTIME_INCLUDE_DIR onnxruntime_cxx_api.h HINTS "${ONNXRUNTIME_ROOT}/include" REQUIRED)
+find_library(ONNXRUNTIME_LIBRARY onnxruntime HINTS "${ONNXRUNTIME_ROOT}/lib" REQUIRED)
+
+add_executable(policy_controller_node src/policy_controller_node.cpp)
+target_compile_features(policy_controller_node PRIVATE cxx_std_17)
+ament_target_dependencies(policy_controller_node
+  rclcpp ament_index_cpp geometry_msgs nav_msgs sensor_msgs std_msgs)
+target_include_directories(policy_controller_node PRIVATE ${ONNXRUNTIME_INCLUDE_DIR})
+target_link_libraries(policy_controller_node ${ONNXRUNTIME_LIBRARY})
+get_filename_component(ONNXRUNTIME_LIB_DIR "${ONNXRUNTIME_LIBRARY}" DIRECTORY)
+set_target_properties(policy_controller_node PROPERTIES INSTALL_RPATH "${ONNXRUNTIME_LIB_DIR}")
+install(TARGETS policy_controller_node DESTINATION lib/${PROJECT_NAME})
+install(DIRECTORY launch config models DESTINATION share/${PROJECT_NAME})
+ament_package()
