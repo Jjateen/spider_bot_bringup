@@ -1,8 +1,7 @@
 <?xml version="1.0"?>
 <!-- Design ledger: Big Bertha v2, for Isaac Lab and ROS. Units are metres,
      kilograms, seconds, and radians. Full-resolution collision meshes use
-     the visual transforms; lower-leg collision proxies are expressed in
-     link-frame metres. base_link is the root. Existing frames, joints, and
+     the visual transforms. base_link is the root. Existing frames, joints, and
      inertials are unchanged. Visual materials are pure white. -->
 <!-- ROS packaging: mesh URIs resolve through big_bertha_v2_description.
      Geometry, scales, joints, limits, and inertials match the training URDF.
@@ -233,21 +232,9 @@
       <material name="MG995_envelope_55g_mass_proxy"/>
     </visual>
     <collision>
-      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <origin xyz="0.009701 0.012701 0.019496" rpy="1.570796 0.000000 -1.547065"/>
       <geometry>
-        <mesh filename="package://big_bertha_v2_description/meshes/Right_leg_1/Right_Rear_lower_rigid_assembly_arm_collision.stl"/>
-      </geometry>
-    </collision>
-    <collision>
-      <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry>
-        <mesh filename="package://big_bertha_v2_description/meshes/Right_leg_1/Right_Rear_lower_rigid_assembly_servo_collision.stl"/>
-      </geometry>
-    </collision>
-    <collision>
-      <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry>
-        <mesh filename="package://big_bertha_v2_description/meshes/Right_leg_1/Right_Rear_lower_rigid_assembly_foot_collision.stl"/>
+        <mesh filename="package://big_bertha_v2_description/meshes/Right_leg_1/Right_Rear_lower_rigid_assembly.stl" scale="0.01 0.01 0.01"/>
       </geometry>
     </collision>
   </link>
@@ -267,21 +254,9 @@
       <material name="MG995_envelope_55g_mass_proxy"/>
     </visual>
     <collision>
-      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <origin xyz="0.009599 -0.012779 -0.019496" rpy="-1.570796 0.000000 1.539044"/>
       <geometry>
-        <mesh filename="package://big_bertha_v2_description/meshes/Left_leg_1/left_rear_lower_rigid_assembly_arm_collision.stl"/>
-      </geometry>
-    </collision>
-    <collision>
-      <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry>
-        <mesh filename="package://big_bertha_v2_description/meshes/Left_leg_1/left_rear_lower_rigid_assembly_servo_collision.stl"/>
-      </geometry>
-    </collision>
-    <collision>
-      <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry>
-        <mesh filename="package://big_bertha_v2_description/meshes/Left_leg_1/left_rear_lower_rigid_assembly_foot_collision.stl"/>
+        <mesh filename="package://big_bertha_v2_description/meshes/Left_leg_1/left_rear_lower_rigid_assembly.stl" scale="0.01 0.01 0.01"/>
       </geometry>
     </collision>
   </link>
@@ -301,21 +276,9 @@
       <material name="MG995_envelope_55g_mass_proxy"/>
     </visual>
     <collision>
-      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <origin xyz="-0.010139 -0.012355 0.019496" rpy="1.570796 0.000000 1.559621"/>
       <geometry>
-        <mesh filename="package://big_bertha_v2_description/meshes/Right_leg_2/right_front_lower_rigid_assembly_arm_collision.stl"/>
-      </geometry>
-    </collision>
-    <collision>
-      <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry>
-        <mesh filename="package://big_bertha_v2_description/meshes/Right_leg_2/right_front_lower_rigid_assembly_servo_collision.stl"/>
-      </geometry>
-    </collision>
-    <collision>
-      <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry>
-        <mesh filename="package://big_bertha_v2_description/meshes/Right_leg_2/right_front_lower_rigid_assembly_foot_collision.stl"/>
+        <mesh filename="package://big_bertha_v2_description/meshes/Right_leg_2/right_front_lower_rigid_assembly.stl" scale="0.01 0.01 0.01"/>
       </geometry>
     </collision>
   </link>
@@ -335,21 +298,9 @@
       <material name="MG995_envelope_55g_mass_proxy"/>
     </visual>
     <collision>
-      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <origin xyz="-0.009821 0.012609 -0.019496" rpy="-1.570796 0.000000 -1.585095"/>
       <geometry>
-        <mesh filename="package://big_bertha_v2_description/meshes/Left_leg_2/left_front_lower_rigid_assembly_arm_collision.stl"/>
-      </geometry>
-    </collision>
-    <collision>
-      <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry>
-        <mesh filename="package://big_bertha_v2_description/meshes/Left_leg_2/left_front_lower_rigid_assembly_servo_collision.stl"/>
-      </geometry>
-    </collision>
-    <collision>
-      <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry>
-        <mesh filename="package://big_bertha_v2_description/meshes/Left_leg_2/left_front_lower_rigid_assembly_foot_collision.stl"/>
+        <mesh filename="package://big_bertha_v2_description/meshes/Left_leg_2/left_front_lower_rigid_assembly.stl" scale="0.01 0.01 0.01"/>
       </geometry>
     </collision>
   </link>
