@@ -3,6 +3,7 @@ project(big_bertha_v2_policy_controller)
 
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
+find_package(rcl_interfaces REQUIRED)
 find_package(ament_index_cpp REQUIRED)
 find_package(geometry_msgs REQUIRED)
 find_package(nav_msgs REQUIRED)
@@ -16,7 +17,7 @@ find_library(ONNXRUNTIME_LIBRARY onnxruntime HINTS "${ONNXRUNTIME_ROOT}/lib" REQ
 add_executable(policy_controller_node src/policy_controller_node.cpp)
 target_compile_features(policy_controller_node PRIVATE cxx_std_17)
 ament_target_dependencies(policy_controller_node
-  rclcpp ament_index_cpp geometry_msgs nav_msgs sensor_msgs std_msgs)
+  rclcpp rcl_interfaces ament_index_cpp geometry_msgs nav_msgs sensor_msgs std_msgs)
 target_include_directories(policy_controller_node PRIVATE ${ONNXRUNTIME_INCLUDE_DIR})
 target_link_libraries(policy_controller_node ${ONNXRUNTIME_LIBRARY})
 get_filename_component(ONNXRUNTIME_LIB_DIR "${ONNXRUNTIME_LIBRARY}" DIRECTORY)
