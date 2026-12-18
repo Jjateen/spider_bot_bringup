@@ -1,0 +1,9 @@
+big_bertha_v2_policy_controller:
+  ros__parameters:
+    use_sim_time: true
+    policy_rate_hz: 50.0
+    action_scale: 0.42
+    action_clip: 1.0
+    heading_hold: true
+    heading_kp: 1.5
+    heading_max: 0.3
