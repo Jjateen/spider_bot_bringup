@@ -1,0 +1,91 @@
+# Application configuration, not ROS node parameters. Nulls require resolution.
+runtime:
+  # scene.py starts Isaac when run manually from the terminal.
+  headless: false
+scene:
+  # ROS description is supplied by big_bertha_v2_description/rsp.launch.py.
+  urdf_conversion_config: assets/robot/urdf_conversion.yaml
+  world_usd: null  # Initial implementation will create a flat ground plane.
+  robot_prim_path: /World/BigBerthaV2
+  ground_size: 20.0  # Metres; flat ground at z=0, generated locally.
+  room:
+    enabled: true
+    size: 10.0  # Metres; 1.6 m maze openings, with a clear starting area.
+physics:
+  # Saved parameters for the run supplying assets/policies/policy.onnx.
+  dt: 0.002
+  policy_decimation: 10
+  # Saved training run applies these properties to every robot collision shape.
+  robot_material:
+    static_friction: 1.5
+    dynamic_friction: 1.25
+    restitution: 0.0
+  spawn_position: [0.0, 0.0, 0.108]
+  spawn_orientation_wxyz: [1.0, 0.0, 0.0, 0.0]
+  # Deployment reference only: the live runner must instantiate and update
+  # Isaac Lab's explicit DCMotor model; scene.py does not apply these values.
+  actuator_configuration:
+    model: DCMotor
+    joint_names_expr: ['.*_hip_yaw', '.*_hip_pitch', '.*_knee_pitch']
+    stiffness: 10.0
+    damping: 0.5
+    effort_limit: 1.18  # N m
+    saturation_effort: 1.18  # N m
+    velocity_limit: 7.2  # rad/s
+  # With no joint commands, reduced damping prevents the explicit motor model
+  # from oscillating against the floor. Policy control uses the training value.
+  standing_damping: 0.25
+  # Named positions in radians, rather than an assumed articulation order.
+  # The future runner must apply this pose and zero joint velocities on reset.
+  default_joint_positions:
+    right_rear_hip_yaw: 0.47
+    left_rear_hip_yaw: 0.63
+    right_front_hip_yaw: -0.51
+    left_front_hip_yaw: -0.61
+    right_rear_hip_pitch: 0.06
+    left_rear_hip_pitch: -0.104
+    right_front_hip_pitch: 0.098
+    left_front_hip_pitch: -0.097
+    right_rear_knee_pitch: -0.037
+    left_rear_knee_pitch: -0.078
+    right_front_knee_pitch: -0.066
+    left_front_knee_pitch: -0.061
+  ground_material:
+    static_friction: 1.0
+    dynamic_friction: 1.0
+    restitution: 0.0
+    friction_combine_mode: multiply
+    restitution_combine_mode: multiply
+sensors:
+  imu: true
+  imu_mount:
+    parent_link: base_link
+    # Raw IMU axes match base_link; position is in metres.
+    position: [0.0, 0.0, 0.082599263]
+    orientation_wxyz: [1.0, 0.0, 0.0, 0.0]
+  foot_contacts: true
+  # Centres of the named switch-actuator meshes in the training robot model,
+  # transformed into each lower-leg frame. Axis points into the actuator.
+  # Radius and actuation force are provisional and require hardware calibration.
+  foot_switches:
+    radius: 0.02  # metres; provisional sole-to-actuator load-transfer region
+    threshold: 0.98  # N; provisional switch actuation force
+    mounts:
+      front_right: {parent_link: right_front_lower_rigid_assembly, position: [-0.01652918, -0.136674, 0.02249974], press_axis: [0.01117509, 0.99993756, 0.0]}
+      front_left: {parent_link: left_front_lower_rigid_assembly, position: [0.0169554, 0.13662147, -0.02249973], press_axis: [-0.01429819, -0.99989778, 0.0]}
+      rear_left: {parent_link: left_rear_lower_rigid_assembly, position: [-0.01933768, -0.13630526, -0.02249973], press_axis: [0.03174699, 0.99949594, 0.0]}
+      rear_right: {parent_link: Right_Rear_lower_rigid_assembly, position: [0.01174861, 0.13716728, 0.02249974], press_axis: [0.02372910, -0.99971842, 0.0]}
+  lidar: true
+  lidar_mount:
+    parent_link: base_link
+    # Manufacturer zero points rearward (yaw 180 degrees).
+    position: [0.0, 0.0, 0.146419]
+    orientation_wxyz: [0.0, 0.0, 0.0, 1.0]
+  lidar_scan:
+    min_range: 0.1
+    max_range: 8.0
+    horizontal_fov: 360.0
+    horizontal_resolution: 1.0
+    vertical_fov: 0.1  # Degrees; small positive value for a single scan row.
+    vertical_resolution: 1.0
+    rotation_rate: 0.0  # Full snapshots; ROS publication rate is configured separately.
