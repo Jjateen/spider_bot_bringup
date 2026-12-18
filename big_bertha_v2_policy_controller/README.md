@@ -18,6 +18,16 @@ hardware should publish its actual switch states. The simulation detects contact
 and yaw rate; a missing or stale command becomes zero. ROS simulation time is
 enabled in the supplied configuration. Start this node separately from simulation bringup.
 
+For a model trained in Isaac Lab with `env.use_foot_switches=false`, start the
+controller with `use_foot_switches:=false`. This startup parameter keeps the
+last four ONNX inputs at zero and skips the switch-topic freshness check.
+Odometry, IMU, and joint state must still be fresh. The default is `true`.
+
+```sh
+ros2 run big_bertha_v2_policy_controller policy_controller_node --ros-args \
+  -p model_path:=/absolute/path/to/policy.onnx -p use_foot_switches:=false
+```
+
 The model is copied from `big_bertha_v2_sim_bringup/assets/policies/policy.onnx`
 and has SHA-256 `5c75b2126f24f3584a9601f0d289de4f3c4604b78a41f9e692f6efbf4f79350f`.
 The joint ordering is recorded in the training run's gait data.

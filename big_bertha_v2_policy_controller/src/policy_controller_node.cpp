@@ -12,6 +12,7 @@
 #include <geometry_msgs/msg/twist.hpp>
 #include <nav_msgs/msg/odometry.hpp>
 #include <onnxruntime_cxx_api.h>
+#include <rcl_interfaces/msg/parameter_descriptor.hpp>
 #include <rclcpp/create_timer.hpp>
 #include <rclcpp/rclcpp.hpp>
 #include <sensor_msgs/msg/imu.hpp>
@@ -43,6 +44,11 @@ public:
     clip_ = declare_parameter<double>("action_clip", 1.0);
     timeout_ = declare_parameter<double>("input_timeout_sec", 0.5);
     command_timeout_ = declare_parameter<double>("command_timeout_sec", 0.5);
+    rcl_interfaces::msg::ParameterDescriptor switch_mode;
+    switch_mode.description = "Require switch messages and feed their values to the policy. "
+      "Disable only for models trained with zeroed switch inputs.";
+    switch_mode.read_only = true;
+    use_foot_switches_ = declare_parameter<bool>("use_foot_switches", true, switch_mode);
     heading_hold_ = declare_parameter<bool>("heading_hold", true);
     heading_kp_ = declare_parameter<double>("heading_kp", 1.5);
     heading_max_ = declare_parameter<double>("heading_max", 0.3);
@@ -121,21 +127,24 @@ public:
         }
         joint_pos_ = pos; joint_vel_ = vel; joint_time_ = now().seconds(); have_joints_ = true;
       });
-    // Real or simulated switches provide pressed/released values, ordered FR, FL, RL, RR.
-    const std::array<std::string, 4> topics = {"/foot_contacts/front_right", "/foot_contacts/front_left",
-      "/foot_contacts/rear_left", "/foot_contacts/rear_right"};
-    for (size_t i = 0; i < topics.size(); ++i) {
-      contact_subs_[i] = create_subscription<std_msgs::msg::Bool>(topics[i], 10,
-        [this, i](std_msgs::msg::Bool::ConstSharedPtr m) {
-          // ONNX accepts floats, so encode the Boolean as exactly 0.0 or 1.0.
-          contacts_[i] = m->data ? 1.0F : 0.0F;
-          contact_time_[i] = now().seconds(); have_contacts_[i] = true;
-        });
+    // When disabled, leave the four ONNX switch slots at their initialized zeros.
+    if (use_foot_switches_) {
+      const std::array<std::string, 4> topics = {"/foot_contacts/front_right", "/foot_contacts/front_left",
+        "/foot_contacts/rear_left", "/foot_contacts/rear_right"};
+      for (size_t i = 0; i < topics.size(); ++i) {
+        contact_subs_[i] = create_subscription<std_msgs::msg::Bool>(topics[i], 10,
+          [this, i](std_msgs::msg::Bool::ConstSharedPtr m) {
+            // ONNX accepts floats, so encode the Boolean as exactly 0.0 or 1.0.
+            contacts_[i] = m->data ? 1.0F : 0.0F;
+            contact_time_[i] = now().seconds(); have_contacts_[i] = true;
+          });
+      }
     }
     publisher_ = create_publisher<sensor_msgs::msg::JointState>("/joint_commands", 10);
     timer_ = rclcpp::create_timer(this, get_clock(), rclcpp::Duration::from_seconds(period_),
       [this]() {step();});
-    RCLCPP_INFO(get_logger(), "Loaded v2 policy %s; waiting for robot state and foot contacts", model.c_str());
+    RCLCPP_INFO(get_logger(), "Loaded v2 policy %s; foot switch inputs %s", model.c_str(),
+      use_foot_switches_ ? "required" : "zeroed");
   }
 
 private:
@@ -150,14 +159,19 @@ private:
       std::copy(kDefault.begin(), kDefault.end(), last_target_.begin());
     }
     last_time_ = t;
-    bool contacts_fresh = true;
-    for (size_t i = 0; i < have_contacts_.size(); ++i) {
-      contacts_fresh = contacts_fresh && fresh(have_contacts_[i], contact_time_[i], t);
-    }
     if (!fresh(have_odom_, odom_time_, t) || !fresh(have_imu_, imu_time_, t) ||
-      !fresh(have_joints_, joint_time_, t) || !contacts_fresh) {
-      RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 5000, "Waiting for fresh odom, IMU, joint states and foot contacts");
+      !fresh(have_joints_, joint_time_, t)) {
+      RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 5000, "Waiting for fresh odom, IMU, and joint states");
       return;
+    }
+    // Switch-free policies still require fresh odometry, IMU, and joint state.
+    if (use_foot_switches_) {
+      for (size_t i = 0; i < have_contacts_.size(); ++i) {
+        if (!fresh(have_contacts_[i], contact_time_[i], t)) {
+          RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 5000, "Waiting for fresh foot contacts");
+          return;
+        }
+      }
     }
     auto cmd = command_;
     if (!have_cmd_ || t < cmd_time_ || t-cmd_time_ > command_timeout_) {cmd.fill(0);}
@@ -226,6 +240,7 @@ private:
   double period_{}, scale_{}, clip_{}, timeout_{}, command_timeout_{}, phase_{}, last_time_{-1};
   double yaw_{}, heading_target_{}, heading_kp_{}, heading_max_{};
   bool heading_hold_{true}, heading_latched_{false}, gait_started_{false};
+  bool use_foot_switches_{true};
   double cmd_time_{}, odom_time_{}, imu_time_{}, joint_time_{};
   std::array<double, 4> contact_time_{};
   bool have_cmd_{false}, have_odom_{false}, have_imu_{false}, have_joints_{false};
